@@ -33,15 +33,15 @@ on:
       alpine_version:
         description: 'alpine 版本；决定 Python 小版本，进而决定 wheel 的 cpXX tag'
         type: string
-        default: '3.24'
+        default: '3.25'
       onnx_version:
         description: 'onnxruntime 版本（同时是 runtime 镜像的 tag；wheelhouse 镜像的 tag 是 <ver>-wheelhouse）'
         type: string
-        default: '1.24.4'
+        default: '1.30.0'
       numpy_version:
         description: 'numpy 版本（wheelhouse 里一并重打包的那个 wheel）'
         type: string
-        default: '2.4.6'
+        default: '2.5.5'
       native_arm:
         description: '用 GitHub 原生 arm64 runner 构建 arm64（比 QEMU 快一个数量级）；runner 不可用时取消勾选回退 QEMU'
         type: boolean
@@ -59,9 +59,9 @@ jobs:
       push: ${{ github.event.inputs.push == 'true' }}
       platforms: ${{ github.event.inputs.platforms || '' }}
       apk_mirror: ${{ github.event.inputs.apk_mirror || '' }}
-      alpine_version: ${{ github.event.inputs.alpine_version || '3.24' }}
-      onnx_version: ${{ github.event.inputs.onnx_version || '1.24.4' }}
-      numpy_version: ${{ github.event.inputs.numpy_version || '2.4.6' }}
+      alpine_version: ${{ github.event.inputs.alpine_version || '3.25' }}
+      onnx_version: ${{ github.event.inputs.onnx_version || '1.30.0' }}
+      numpy_version: ${{ github.event.inputs.numpy_version || '2.5.5' }}
       native_arm: ${{ github.event.inputs.native_arm != 'false' }}
       cache_bust: ${{ github.event.inputs.cache_bust || '' }}
       # 仓库只有一个 Dockerfile（重打包路径，两个出口）。源码编译路径已归档到

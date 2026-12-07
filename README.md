@@ -12,13 +12,13 @@ onnxruntime 与 numpy 的 musllinux wheel 分发，另附装好的可运行镜�
 
 ```dockerfile
 # syntax=docker/dockerfile:1.7
-FROM alpine:3.24
+FROM alpine:3.25
 RUN --mount=type=bind,from=a76yyyy/onnxruntime:wheelhouse,source=/wheels,target=/w1 \
     apk add --no-cache $(cat /w1/system-packages.txt) uv && \
     uv pip install --system --break-system-packages --no-cache \
         --index-url https://pypi.org/simple \
         --extra-index-url file:///w1/simple \
-        "numpy==2.4.6" "onnxruntime==1.24.4"
+        "numpy==2.5.5" "onnxruntime==1.30.0"
 ```
 
 | 写法 | 原因 |
@@ -34,10 +34,10 @@ RUN --mount=type=bind,from=a76yyyy/onnxruntime:wheelhouse,source=/wheels,target=
 
 | 组件 | wheelhouse | runtime |
 |---|---|---|
-| 基础镜像 | `scratch` | `alpine:3.24`；loong64 为 `ghcr.io/loong64/alpine:3.24` |
+| 基础镜像 | `scratch` | `alpine:3.25`；loong64 为 `ghcr.io/loong64/alpine:3.25` |
 | Python | — | 3.14 |
-| onnxruntime | 1.24.4（`musllinux_1_2`） | 同左 |
-| numpy | 2.4.6（`musllinux_1_2`） | 同左 |
+| onnxruntime | 1.30.0（`musllinux_1_2`） | 同左 |
+| numpy | 2.5.5（`musllinux_1_2`） | 同左 |
 | 额外系统包 | — | `ca-certificates`、`icu-data-en` |
 | 内容位置 | `/wheels` | `/usr/lib/python3.14/site-packages` |
 
@@ -55,7 +55,7 @@ RUN --mount=type=bind,from=a76yyyy/onnxruntime:wheelhouse,source=/wheels,target=
 `linux/386`、`linux/s390x` 不提供：Alpine 的 onnxruntime 配方是 `arch="all !s390x !x86"`，
 这两个架构没有可用的 Python 绑定。
 
-loong64 构建需 `--build-arg BASE_IMAGE=ghcr.io/loong64/alpine:3.24`（Docker Hub 官方
+loong64 构建需 `--build-arg BASE_IMAGE=ghcr.io/loong64/alpine:3.25`（Docker Hub 官方
 alpine 无此架构）。
 
 ## 标签
@@ -63,7 +63,7 @@ alpine 无此架构）。
 | 标签 | 内容 |
 |---|---|
 | `<ver>-wheelhouse` | `scratch` + `/wheels`：onnxruntime、numpy、`SHA256SUMS`、`system-packages.txt`、PEP 503 索引 |
-| `<ver>` | `alpine:3.24` + Python 3.14 + 上述两个包 |
+| `<ver>` | `alpine:3.25` + Python 3.14 + 上述两个包 |
 | `wheelhouse` / `latest` | 上面两者的滚动标签 |
 | `dev` / `dev-wheelhouse` | 上面两者的开发版，跟随 main 分支的最新构建 |
 
@@ -81,7 +81,7 @@ docker buildx build --platform linux/arm64 --target artifacts \
 
 # ② 可运行镜像
 docker buildx build --platform linux/arm64 --target runtime \
-    --build-context wheelsrc=./dist -t onnxruntime:1.24.4 .
+    --build-context wheelsrc=./dist -t onnxruntime:1.30.0 .
 
 # ③ wheelhouse 镜像（供上层 COPY --from / bind mount）
 docker buildx build --platform linux/arm64 --target wheel-from-artifacts \
@@ -93,10 +93,10 @@ docker buildx build --platform linux/arm64 --target wheel-from-artifacts \
 
 | 参数 | 默认 | 说明 |
 |---|---|---|
-| `ALPINE_VERSION` | `3.24` | 决定 Python 版本与 wheel 的 `cpXX` tag |
-| `BASE_IMAGE` | `alpine:${ALPINE_VERSION}` | loong64 传 `ghcr.io/loong64/alpine:3.24` |
-| `ONNX_VERSION` | `1.24.4` | 与 apk 版本不一致时构建失败 |
-| `NUMPY_VERSION` | `2.4.6` | 同上 |
+| `ALPINE_VERSION` | `3.25` | 决定 Python 版本与 wheel 的 `cpXX` tag |
+| `BASE_IMAGE` | `alpine:${ALPINE_VERSION}` | loong64 传 `ghcr.io/loong64/alpine:3.25` |
+| `ONNX_VERSION` | `1.30.0` | 与 apk 版本不一致时构建失败 |
+| `NUMPY_VERSION` | `2.5.5` | 同上 |
 | `AUDITWHEEL_VERSION` | `6.8.2` | 依赖收集与打标 |
 | `APK_MIRROR` | 空 | 本地加速用，如 `https://mirrors.tuna.tsinghua.edu.cn` |
 | `PIP_MIRROR` | 空 | 安装 auditwheel 用；空 = 官方 PyPI |
@@ -105,8 +105,8 @@ docker buildx build --platform linux/arm64 --target wheel-from-artifacts \
 
 ```
 /wheels/
-  onnxruntime-1.24.4-cp314-cp314-musllinux_1_2_<arch>.whl
-  numpy-2.4.6-cp314-cp314-musllinux_1_2_<arch>.whl
+  onnxruntime-1.30.0-cp314-cp314-musllinux_1_2_<arch>.whl
+  numpy-2.5.5-cp314-cp314-musllinux_1_2_<arch>.whl
   SHA256SUMS
   system-packages.txt
   simple/
@@ -184,9 +184,9 @@ OCR 与数据处理不走 BLAS，未按架构拆分。
 
 | 参数 | 作用 | 默认值 |
 |---|---|---|
-| `onnx_version` | onnxruntime 版本，同时是 runtime 镜像的 tag | 1.24.4 |
-| `numpy_version` | numpy 版本（决定 wheelhouse 里那个 numpy wheel） | 2.4.6 |
-| `alpine_version` | alpine 版本，决定 Python 小版本与 wheel 的 cpXX tag | 3.24 |
+| `onnx_version` | onnxruntime 版本，同时是 runtime 镜像的 tag | 1.30.0 |
+| `numpy_version` | numpy 版本（决定 wheelhouse 里那个 numpy wheel） | 2.5.5 |
+| `alpine_version` | alpine 版本，决定 Python 小版本与 wheel 的 cpXX tag | 3.25 |
 
 这两个包来自 Alpine 的 apk 预编译包（`py3-onnxruntime` / `py3-numpy`），版本受 apk 仓限制：
 参数只能钉住 apk 里已有的版本，apk 更新后再改这里（版本对不上时构建会在断言处失败，
@@ -229,7 +229,7 @@ plan → build-wheel → build → smoke → publish。
 
 三个入口：`--wheel-dir`（已归档的源码路径）、`--from-apk`（当前路径，`--package` 选包）、
 `--emit-index`（生成 PEP 503 索引）。保留的两步：解引用 apk 里的符号链接、按 SONAME 改名
-（`libonnxruntime.so.1.24.4` → `libonnxruntime.so.1`）；软链不能进 wheel，`package_data`
+（`libonnxruntime.so.1.30.0` → `libonnxruntime.so.1`）；软链不能进 wheel，`package_data`
 会跟随软链导致同一份内容打两遍。
 
 </details>

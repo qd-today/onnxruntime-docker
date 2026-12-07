@@ -5,11 +5,11 @@
 # 与 Dockerfile（源码编译）产出**完全同名同结构**的 onnxruntime wheel，供 CI 在
 # ppc64le / riscv64 这类 QEMU 下一编就是数小时的架构上走快速通道。
 #
-# 原理：Alpine 官方 community/onnxruntime（1.24.4，arch="all !s390x !x86"）已经把
+# 原理：Alpine 官方 community/onnxruntime（1.30.0，arch="all !s390x !x86"）已经把
 # onnxruntime 编好并打成 py3-onnxruntime。装进镜像后：
 #   * python 包在 /usr/lib/python3.14/site-packages/onnxruntime/
 #   * capi/ 里 3 个 .so 全是指向 /usr/lib 的符号链接，真实主库在
-#     /usr/lib/libonnxruntime.so.1.24.4
+#     /usr/lib/libonnxruntime.so.1.30.0
 # 本文件只做「解引用复制 + 按 SONAME 对齐 + 补 dist-info + 打 zip」，然后交给
 # auditwheel repair 收集依赖（改名为 onnxruntime.libs/ 下的 xxx-<hash>.so）、
 # 改 RPATH、并把标签重打成 musllinux_1_2_<arch>。逻辑全在 pack_wheel.py 的
@@ -41,7 +41,7 @@
 # 另一个出口是可直接运行的 runtime 镜像（见文件末尾），它只从 wheelhouse 装包，
 # 不再 `apk add py3-numpy`。
 
-ARG ALPINE_VERSION=3.24
+ARG ALPINE_VERSION=3.25
 
 # loong64 没有官方 alpine 镜像，得走 ghcr.io/loong64/alpine（那个仓库里有
 # py3-onnxruntime 与 py3-numpy，版本与官方仓一致），所以基座做成参数。
@@ -62,8 +62,8 @@ FROM ${BASE_IMAGE} AS repack
 ARG PYTHON_HOST_PLATFORM=""
 
 
-ARG ONNX_VERSION=1.24.4
-ARG NUMPY_VERSION=2.4.6
+ARG ONNX_VERSION=1.30.0
+ARG NUMPY_VERSION=2.5.5
 ARG APK_MIRROR=""
 ARG PIP_MIRROR=""
 ARG AUDITWHEEL_VERSION=6.8.2
@@ -207,8 +207,8 @@ COPY --from=wheelsrc /wheels /wheels
 # 与 repack 同一个基座：loong64 没有官方 alpine，运行层也得跟着换
 FROM ${BASE_IMAGE} AS runtime
 
-ARG ONNX_VERSION=1.24.4
-ARG NUMPY_VERSION=2.4.6
+ARG ONNX_VERSION=1.30.0
+ARG NUMPY_VERSION=2.5.5
 ARG APK_MIRROR=""
 ARG PIP_MIRROR=""
 
